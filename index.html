@@ -35,8 +35,8 @@
     <meta property="og:description" content="" />
     <meta property="og:url" content="" />
 
-    <!--SETUP: add a browser tab icon-->
-    <link rel="icon" href="" type="image/png" />
+    <!-- Browser tab icon -->
+    <link rel="icon" href="./favicon.ico" type="image/x-icon" />
 
     <!--SETUP: update the file paths if you move the file-->
     <link rel="stylesheet" href="fluid-overlay-styles.css" />
@@ -54,6 +54,58 @@
     <!--END OF CONTENT-->
 
     <!--SETUP: update the file paths if you move the file. Moving config and the LDR image requires making changes in the script-->
+    <div class="viewport-frame" aria-hidden="true"></div>
+
+    <button id="fullscreenBtn" class="fullscreen-btn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Fullscreen">
+      <img class="fullscreen-favicon" src="./favicon.ico" alt="" aria-hidden="true" draggable="false" />
+    </button>
+
     <script src="./webgl-fluid.js"></script>
+    <script>
+      (() => {
+        const btn = document.getElementById("fullscreenBtn");
+        if (!btn) return;
+
+        const getFullscreenElement = () =>
+          document.fullscreenElement || document.webkitFullscreenElement || null;
+
+        const syncFullscreenState = () => {
+          const isFullscreen = Boolean(getFullscreenElement());
+          document.body.classList.toggle("is-fullscreen", isFullscreen);
+          btn.setAttribute("aria-pressed", String(isFullscreen));
+          btn.setAttribute(
+            "aria-label",
+            isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+          );
+          btn.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+        };
+
+        btn.addEventListener("click", async () => {
+          try {
+            if (getFullscreenElement()) {
+              const exit =
+                document.exitFullscreen || document.webkitExitFullscreen;
+              await exit.call(document);
+            } else {
+              const root = document.documentElement;
+              const request =
+                root.requestFullscreen || root.webkitRequestFullscreen;
+              if (!request) {
+                throw new Error("Fullscreen is not supported in this browser");
+              }
+              await request.call(root);
+            }
+          } catch (error) {
+            console.error("Fullscreen toggle failed:", error);
+          } finally {
+            syncFullscreenState();
+          }
+        });
+
+        document.addEventListener("fullscreenchange", syncFullscreenState);
+        document.addEventListener("webkitfullscreenchange", syncFullscreenState);
+        syncFullscreenState();
+      })();
+    </script>
   </body>
 </html>
